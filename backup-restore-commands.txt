@@ -1,0 +1,23 @@
+Task 6 — Backup and restore
+Run these commands from the directory where you want the archive file to be saved.
+The mongodump and mongorestore tools must be installed and able to connect to the local MongoDB server.
+
+1. Back up company_advanced to a gzip-compressed archive:
+
+mongodump --db company_advanced --archive=company_advanced.archive --gzip
+
+2. Restore into a separate database, mapping only the source database namespace.
+   --drop removes existing collections in the restore target only:
+
+mongorestore --archive=company_advanced.archive --gzip --nsFrom='company_advanced.*' --nsTo='company_advanced_restore.*' --drop
+
+3. Verify restored collection document counts:
+
+mongosh --quiet --eval 'const restored = db.getSiblingDB("company_advanced_restore"); printjson({ employees: restored.employees.countDocuments(), departments: restored.departments.countDocuments(), sessions: restored.sessions.countDocuments() });'
+
+Expected counts after running Tasks 1–5 before the backup:
+employees: 4
+departments: 2
+sessions: 1
+
+The restore command targets company_advanced_restore and does not overwrite company_advanced.
